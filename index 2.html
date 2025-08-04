@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz de Informática</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: Arial, sans-serif; background: #f0f0f0; margin: 0; padding: 0; }
+    .container { max-width: 800px; margin: auto; padding: 20px; background: #fff; min-height: 100vh; }
+    h1, h2 { text-align: center; color: #1e293b; }
+    .question { margin: 20px 0; padding: 15px; border-radius: 8px; background: #f9f9f9; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+    .options label { display: block; margin-top: 5px; }
+    .wrong { color: red; font-weight: bold; }
+    .correct { color: green; font-weight: bold; }
+    .comment { font-size: 14px; margin-top: 5px; color: #555; }
+    button, select, input[type="text"] {
+      padding: 10px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc;
+    }
+    button { background: #0284c7; color: #fff; border: none; margin-top: 20px; cursor: pointer; display: block; width: 100%; }
+    #result, #download { text-align: center; margin-top: 20px; font-size: 18px; }
+    a.download { background: green; padding: 10px; display: inline-block; margin-top: 15px; color: white; border-radius: 5px; text-decoration: none; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="cadastro">
+      <h1>Cadastro do Aluno</h1>
+      <label>Nome completo:</label>
+      <input type="text" id="nomeAluno" required>
+      <label>Turma (número de 1 a 10):</label>
+      <input type="text" id="numeroTurma" required>
+      <label>Letra da turma (A a D):</label>
+      <input type="text" id="letraTurma" required>
+      <button onclick="iniciarQuiz()">Iniciar Quiz</button>
+    </div>
+
+    <div id="quizArea" class="hidden">
+      <h2>Quiz de Informática Básica</h2>
+      <form id="quizForm"></form>
+      <button type="button" onclick="corrigir()">Ver Resultado</button>
+      <div id="result"></div>
+      <div id="download"></div>
+    </div>
+  </div>
+
+  <script>
+    const perguntas = [
+      { q: "O que é hardware?", o: ["Programas", "Parte física", "Sistema", "Internet"], a: 1, c: "Hardware é a parte física do computador." },
+      { q: "Sistema da Apple?", o: ["Windows", "Linux", "macOS", "Ubuntu"], a: 2, c: "macOS é o sistema da Apple." },
+      { q: "O que é software?", o: ["Mouse", "Impressora", "Teclado", "Programa"], a: 3, c: "Software são os programas de computador." },
+      { q: "Qual é um navegador?", o: ["Word", "Excel", "Chrome", "Photoshop"], a: 2, c: "Chrome é um navegador de internet." },
+      { q: "CPU significa?", o: ["Central Universal", "Programas Úteis", "Central Processing Unit", "Computador Único"], a: 2, c: "CPU é a unidade central de processamento." },
+      { q: "Pen drive é?", o: ["Antivírus", "Armazenamento portátil", "Mensageiro", "Rede"], a: 1, c: "Pen drive armazena arquivos." },
+      { q: "Exemplo de sistema operacional?", o: ["Google", "Facebook", "Windows", "YouTube"], a: 2, c: "Windows é um sistema operacional." },
+      { q: "Teclado serve para?", o: ["Bluetooth", "Inserir dados", "Imprimir", "Reiniciar"], a: 1, c: "Teclado serve para digitação." },
+      { q: "Periférico de saída?", o: ["Mouse", "Teclado", "Monitor", "Scanner"], a: 2, c: "Monitor exibe as informações." },
+      { q: "Internet é?", o: ["Programa", "Rede mundial", "Sistema de arquivos", "SO"], a: 1, c: "Internet é uma rede de computadores." },
+      { q: "Navegador é?", o: ["SO", "Navegação web", "Editor", "Dispositivo"], a: 1, c: "Navegador permite visitar sites." },
+      { q: "Mouse serve para?", o: ["Processar", "Controlar cursor", "Armazenar", "Imprimir"], a: 1, c: "Mouse controla o ponteiro." },
+      { q: "Arquivo .doc é?", o: ["Imagem", "Vídeo", "Texto", "Planilha"], a: 2, c: "Arquivos .doc são textos." },
+      { q: "Programa para planilhas?", o: ["Word", "Paint", "Excel", "PowerPoint"], a: 2, c: "Excel manipula planilhas." },
+      { q: "Onde pluga USB?", o: ["Na tela", "No teclado", "Na porta USB", "No alto-falante"], a: 2, c: "Dispositivos USB usam a porta USB." }
+    ];
+
+    function iniciarQuiz() {
+      const nome = document.getElementById("nomeAluno").value.trim();
+      const numero = document.getElementById("numeroTurma").value.trim();
+      const letra = document.getElementById("letraTurma").value.trim().toUpperCase();
+      const erro = isNaN(numero) || numero < 1 || numero > 10 || !"ABCD".includes(letra);
+
+      if (!nome || erro) {
+        alert("Preencha corretamente: nome, turma de 1 a 10 e letra de A a D.");
+        return;
+      }
+
+      document.getElementById("cadastro").classList.add("hidden");
+      document.getElementById("quizArea").classList.remove("hidden");
+
+      const form = document.getElementById("quizForm");
+      perguntas.forEach((p, i) => {
+        const div = document.createElement("div");
+        div.className = "question";
+        div.innerHTML = "<h3>" + (i+1) + ". " + p.q + "</h3>";
+        p.o.forEach((op, j) => {
+          div.innerHTML += `
+            <div class="options">
+              <label id="label-${i}-${j}">
+                <input type="radio" name="q${i}" value="${j}"> ${op}
+              </label>
+            </div>`;
+        });
+        div.innerHTML += `<div class="comment" id="comment-${i}"></div>`;
+        form.appendChild(div);
+      });
+    }
+
+    function corrigir() {
+      let acertos = 0;
+      perguntas.forEach((p, i) => {
+        const resposta = document.querySelector('input[name="q'+i+'"]:checked');
+        const correta = p.a;
+        const comentario = document.getElementById("comment-"+i);
+        comentario.textContent = "💡 " + p.c;
+        if (resposta) {
+          const escolhido = Number(resposta.value);
+          if (escolhido === correta) {
+            document.getElementById("label-"+i+"-"+escolhido).classList.add("correct");
+            acertos++;
+          } else {
+            document.getElementById("label-"+i+"-"+escolhido).classList.add("wrong");
+            document.getElementById("label-"+i+"-"+correta).classList.add("correct");
+          }
+        } else {
+          document.getElementById("label-"+i+"-"+correta).classList.add("correct");
+        }
+      });
+
+      const nome = document.getElementById("nomeAluno").value;
+      const passou = acertos >= 11;
+      const result = document.getElementById("result");
+      const download = document.getElementById("download");
+      result.textContent = `${nome}, você acertou ${acertos}/15. ${passou ? "✅ Aprovado!" : "❌ Reprovado."}`;
+
+      if (passou) {
+        const num = Math.floor(100000 + Math.random() * 900000);
+        download.innerHTML = `<a class="download" href="selo-aprovado.png" download="selo-aprovado-${num}.png">📥 Baixar selo de aprovação</a>`;
+      } else {
+        download.innerHTML = "";
+      }
+    }
+  </script>
+</body>
+</html>
