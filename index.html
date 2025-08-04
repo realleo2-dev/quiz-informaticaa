@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz de Informática Básica</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 700px; margin: auto; background: #f0f0f0; }
+    h1 { text-align: center; color: #2b3e50; }
+    .question { margin-bottom: 20px; background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+    .question h2 { font-size: 18px; }
+    .options label { display: block; margin-top: 5px; }
+    button { margin-top: 15px; padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #0066cc; color: white; border: none; border-radius: 5px; }
+    #result { margin-top: 20px; font-size: 20px; text-align: center; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Quiz de Informática Básica</h1>
+  <form id="quizForm"></form>
+  <button type="button" onclick="corrigir()">Ver Resultado</button>
+  <div id="result"></div>
+
+  <script>
+    const perguntas = [
+      { q: "O que é hardware?", o: ["Programas", "Parte física", "Sistema", "Internet"], a: 1 },
+      { q: "Sistema da Apple?", o: ["Windows", "Linux", "macOS", "Ubuntu"], a: 2 },
+      { q: "O que é software?", o: ["Mouse", "Impressora", "Teclado", "Programa"], a: 3 },
+      { q: "Qual é um navegador?", o: ["Word", "Excel", "Chrome", "Photoshop"], a: 2 },
+      { q: "CPU significa?", o: ["Central Universal", "Programas Úteis", "Central Processing Unit", "Computador Único"], a: 2 },
+      { q: "Pen drive é?", o: ["Antivírus", "Armazenamento portátil", "Mensageiro", "Rede"], a: 1 },
+      { q: "Exemplo de sistema operacional?", o: ["Google", "Facebook", "Windows", "YouTube"], a: 2 },
+      { q: "Teclado serve para?", o: ["Bluetooth", "Inserir dados", "Imprimir", "Reiniciar"], a: 1 },
+      { q: "Periférico de saída?", o: ["Mouse", "Teclado", "Monitor", "Scanner"], a: 2 },
+      { q: "Internet é?", o: ["Programa", "Rede mundial", "Sistema de arquivos", "SO"], a: 1 },
+      { q: "Navegador é?", o: ["SO", "Navegação web", "Editor", "Dispositivo"], a: 1 },
+      { q: "Mouse serve para?", o: ["Processar", "Controlar cursor", "Armazenar", "Imprimir"], a: 1 },
+      { q: "Arquivo .doc é?", o: ["Imagem", "Vídeo", "Texto", "Planilha"], a: 2 },
+      { q: "Programa para planilhas?", o: ["Word", "Paint", "Excel", "PowerPoint"], a: 2 },
+      { q: "Onde pluga USB?", o: ["Na tela", "No teclado", "Na porta USB", "No alto-falante"], a: 2 }
+    ];
+
+    const form = document.getElementById("quizForm");
+    perguntas.forEach((p, i) => {
+      const div = document.createElement("div");
+      div.className = "question";
+      div.innerHTML = "<h2>" + (i+1) + ". " + p.q + "</h2>";
+      p.o.forEach((op, j) => {
+        div.innerHTML += `
+          <div class="options">
+            <label>
+              <input type="radio" name="q${i}" value="${j}"> ${op}
+            </label>
+          </div>`;
+      });
+      form.appendChild(div);
+    });
+
+    function corrigir() {
+      let acertos = 0;
+      perguntas.forEach((p, i) => {
+        const resposta = document.querySelector('input[name="q'+i+'"]:checked');
+        if (resposta && Number(resposta.value) === p.a) acertos++;
+      });
+      const passou = acertos >= 11;
+      document.getElementById("result").textContent =
+        `Você acertou ${acertos} de 15. ${passou ? "✅ Aprovado!" : "❌ Reprovado."}`;
+    }
+  </script>
+</body>
+</html>
